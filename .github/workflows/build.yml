@@ -11,27 +11,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Find and build project
+      - name: Extract project
         run: |
-          WRAPPER=$(find . -type f -name gradlew -print -quit)
+          unzip -q VortexVisual_swap.zip -d source
+
+      - name: Build JAR
+        run: |
+          WRAPPER=$(find source -type f -name gradlew -print -quit)
           if [ -z "$WRAPPER" ]; then
-            echo "ERROR: gradlew not found"
+            echo "gradlew not found after extraction"
             exit 1
           fi
-          chmod +x "$WRAPPER"
           cd "$(dirname "$WRAPPER")"
+          chmod +x gradlew
           ./gradlew build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: VortexVisual-JAR
-          path: "**/build/libs/*.jar"
+          path: source/**/build/libs/*.jar
           if-no-files-found: error
