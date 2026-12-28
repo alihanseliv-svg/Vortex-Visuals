@@ -1,3 +1,4 @@
+
 name: Build VortexVisual
 
 on:
@@ -20,10 +21,13 @@ jobs:
           java-version: 21
 
       - name: Build JAR
-        run: chmod +x gradlew && ./gradlew build
+        working-directory: VortexVisual
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: VortexVisual-JAR
-          path: build/libs/*.jar
+          path: VortexVisual/build/libs/*.jar
